@@ -363,10 +363,10 @@ details summary {
 
 <div class="field">
   <div class="rangehead">
-    <label for="margin">Page margin</label>
-    <output id="marginOut">0 mm</output>
+    <label for="margin">Page margin (all four sides)</label>
+    <output id="marginOut">10 mm</output>
   </div>
-  <input id="margin" type="range" min="0" max="20" value="0">
+  <input id="margin" type="range" min="0" max="20" value="10">
 </div>
 
 <div class="field">
@@ -924,6 +924,13 @@ function buildLUT(settings) {
 
     v = (v-128)*factor+128;
     v += settings.brightness*2.55;
+
+    // Strengthen mid-tone handwriting and printed ink without darkening
+    // near-white paper/background areas. The fade-out avoids a hard threshold.
+    if (settings.mode === "clear") {
+      const inkStrength = Math.max(0, Math.min(1, (230-v)/140));
+      v *= (1 - 0.28*inkStrength);
+    }
 
     lut[i] = Math.max(0,Math.min(255,v));
   }
