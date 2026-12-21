@@ -1,147 +1,300 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PW Notes Print Cleaner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PW Converter by Bisman</title>
 <style>
-:root{color-scheme:light;--ink:#172033;--muted:#667085;--line:#d8deea;--brand:#5b43c6;--brand2:#4732a7;--bg:#f4f6fb;--card:#fff}
+:root{
+ --bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#667085;
+ --line:#dce1ec;--brand:#5b43c6;--brand2:#4732a7;
+ --soft:#f0edff
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-header{background:linear-gradient(120deg,#21154f,#5943b7);color:#fff;padding:26px 20px}
-header .wrap,main{max-width:1100px;margin:auto}
-h1{margin:0;font-size:clamp(24px,4vw,34px);letter-spacing:-.5px}
-header p{margin:6px 0 0;color:#e7e2ff}
-main{padding:22px 16px 50px}
-.layout{display:grid;grid-template-columns:minmax(290px,370px) minmax(0,1fr);gap:18px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:0 5px 18px #1c24500a}
-h2{font-size:18px;margin:0 0 14px}
-.field{margin:0 0 15px}
-label{display:block;font-weight:650;margin-bottom:6px}
-input[type=file],select,input[type=number]{width:100%;padding:10px 11px;border:1px solid #cbd2e1;border-radius:9px;background:#fff;color:var(--ink);font:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#21154f,#5943b7);
+ color:white;padding:22px 18px}
+.header-inner,main{max-width:1150px;margin:auto}
+header h1{font-size:clamp(23px,4vw,32px);margin:0}
+header p{margin:5px 0 0;color:#e7e2ff;font-size:13px}
+main{padding:22px 15px 45px}
+.layout{display:grid;grid-template-columns:minmax(290px,390px) minmax(0,1fr);
+ gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);
+ border-radius:16px;padding:18px;margin-bottom:17px;
+ box-shadow:0 5px 18px #1c24500a;min-width:0}
+h2{font-size:17px;margin:0 0 15px}
+.field{margin-bottom:15px}
+label{display:block;font-weight:650;margin-bottom:6px;font-size:13px}
+input[type=file],select,input[type=number]{
+ width:100%;padding:10px 11px;border:1px solid #cbd2e1;
+ border-radius:9px;background:white;color:var(--ink);font:inherit}
 input[type=range]{width:100%;accent-color:var(--brand)}
 .hint,.small{font-size:12px;color:var(--muted)}
-.rangehead{display:flex;justify-content:space-between;gap:12px}
-.rangehead output{font-size:13px;color:var(--brand);font-weight:700}
-button{border:0;border-radius:10px;padding:12px 16px;background:var(--brand);color:white;font:inherit;font-weight:700;cursor:pointer;width:100%;transition:.15s}
+.rangehead{display:flex;justify-content:space-between;gap:10px}
+.rangehead output{font-size:12px;color:var(--brand);font-weight:700}
+.dropzone{border:1.5px dashed #b9c2d8;border-radius:11px;
+ padding:12px;background:#fafbff}
+.dropzone.dragover{border-color:var(--brand);background:#f3f0ff}
+button{border:0;border-radius:10px;padding:11px 14px;
+ background:var(--brand);color:white;font:inherit;font-size:13px;
+ font-weight:700;cursor:pointer;width:100%}
 button:hover{background:var(--brand2)}
 button:disabled{opacity:.45;cursor:not-allowed}
-.secondary{background:#ece9fb;color:#35247e;margin-top:8px}
+.secondary{background:var(--soft);color:#35247e}
 .secondary:hover{background:#dfdaf8}
-.actions{display:grid;gap:9px;margin-top:18px}
-.status{margin-top:12px;font-size:13px;color:var(--muted);min-height:20px;overflow-wrap:anywhere}
+.danger{background:#fff0f0;color:#bd3333}
+.actions{display:grid;gap:9px;margin-top:17px}
+.status{margin-top:12px;font-size:12px;color:var(--muted);
+ min-height:20px;overflow-wrap:anywhere}
 progress{width:100%;height:9px;accent-color:var(--brand);margin-top:8px}
-.preview-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.preview-head{display:flex;justify-content:space-between;
+ align-items:center;gap:10px;margin-bottom:12px}
 .preview-head h2{margin:0}
-#previewWrap{min-height:400px;display:grid;place-items:center;background:#eef0f6;border:1px dashed #c5cada;border-radius:12px;padding:14px;overflow:hidden}
-#previewCanvas{display:none;max-width:100%;height:auto;max-height:75vh;box-shadow:0 4px 18px #1113;background:white}
-.placeholder{text-align:center;color:var(--muted);padding:50px 12px}
-.notice{margin-top:16px;padding:12px 14px;background:#f5f2ff;border:1px solid #e1dafc;border-radius:10px;font-size:13px;color:#423477}
-details{margin-top:14px;color:var(--muted);font-size:13px}
-details summary{cursor:pointer;font-weight:650;color:var(--ink)}
-@media(max-width:800px){.layout{grid-template-columns:1fr}.preview-card{order:2}#previewWrap{min-height:280px}}
+.preview-wrap{min-height:180px;display:grid;place-items:center;
+ background:#eef0f6;border:1px dashed #c5cada;border-radius:12px;
+ padding:10px;overflow:hidden}
+canvas.preview{display:none;max-width:100%;height:auto;
+ max-height:55vh;box-shadow:0 4px 18px #1113;background:white}
+.placeholder{text-align:center;color:var(--muted);padding:35px 10px;font-size:13px}
+.nav{display:flex;align-items:center;justify-content:center;
+ gap:9px;margin-top:12px}
+.nav button{width:auto;padding:8px 13px;background:white;
+ color:var(--brand);border:1px solid var(--line)}
+.nav span{font-size:12px;color:var(--muted);min-width:95px;text-align:center}
+.page-number{display:flex;gap:7px;align-items:center;margin-top:10px}
+.page-number input{width:85px;padding:8px;border:1px solid var(--line);border-radius:8px}
+.page-number button{width:auto;padding:8px 12px}
+.previewgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.preview-label{font-size:12px;font-weight:700;margin-bottom:7px}
+.preview-panel{min-width:0}
+.notice{margin-top:12px;padding:11px 13px;background:#f5f2ff;
+ border:1px solid #e1dafc;border-radius:10px;font-size:12px;color:#423477}
+.page-editor{display:grid;grid-template-columns:1fr 1.5fr;gap:9px;align-items:end}
+.page-editor button{grid-column:1/-1}
+.override-list{font-size:12px;color:var(--muted);margin-top:10px}
+.override-item{display:flex;justify-content:space-between;align-items:center;
+ gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.override-item button{width:auto;padding:5px 9px}
+.badge{display:inline-block;padding:4px 8px;border-radius:20px;
+ background:#eeebff;color:var(--brand);font-size:10px;font-weight:700}
+.result{display:none}
+.output-wrap{background:#eef0f6;padding:12px;border-radius:10px;
+ display:grid;place-items:center;min-height:250px}
+#outputCanvas{max-width:100%;height:auto;max-height:70vh;background:white}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+@media(max-width:480px){
+ .previewgrid{grid-template-columns:1fr}
+ .page-editor{grid-template-columns:1fr}
+}
 </style>
 </head>
+
 <body>
-<header><div class="wrap">
-<h1>PW Notes Print Cleaner</h1>
-<p>Turn dark lecture slides into printer-friendly pages — right in your browser.</p>
-</div></header>
+<header>
+ <div class="header-inner">
+  <h1>PW Converter by Bisman</h1>
+  <p>Clean notes. Clear handwriting. Print smarter.</p>
+ </div>
+</header>
+
 <main>
 <div class="layout">
+<div>
+
 <section class="card">
-<h2>1. Choose your PDF and settings</h2>
-<div class="field">
-<label for="pdfFile">Original PW notes PDF</label>
-<input id="pdfFile" type="file" accept="application/pdf,.pdf">
-<div class="hint">Your PDF stays on your device. It is not uploaded.</div>
+<h2>1. Upload your PDF</h2>
+<div class="dropzone" id="dropzone">
+ <input id="pdfFile" type="file" accept=".pdf,application/pdf">
+ <p class="hint">Select or drag and drop your PW PDF here.</p>
+ <p class="hint">Your PDF is processed locally in your browser.</p>
 </div>
+<div class="status" id="fileInfo">No PDF selected.</div>
+</section>
+
+<section class="card">
+<h2>2. Conversion settings</h2>
+
 <div class="field">
-<label for="mode">Colour conversion mode</label>
+<label for="mode">Processing mode</label>
 <select id="mode">
-<option value="clear">Clear dark ink (recommended)</option>
-<option value="soft">Softer grayscale</option>
-<option value="bw">High-contrast black and white</option>
-<option value="original">Keep original colours</option>
+ <option value="clear" selected>Clear Dark Ink (Recommended)</option>
+ <option value="soft">Softer Grayscale</option>
+ <option value="bw">High-Contrast Black & White</option>
+ <option value="original">Original Colours</option>
 </select>
-<div class="hint">Preview first: photos and shaded artwork may also change.</div>
+<div class="hint">Converts dark slides into white backgrounds and dark handwriting.</div>
 </div>
+
 <div class="field">
-<label for="perPage">Slides per A4 page</label>
-<select id="perPage"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+<label for="perPage">Slides per A4 sheet</label>
+<select id="perPage">
+ <option value="1">1 slide</option>
+ <option value="2">2 slides</option>
+ <option value="3" selected>3 slides</option>
+ <option value="4">4 slides</option>
+ <option value="5">5 slides</option>
+ <option value="6">6 slides</option>
+</select>
 </div>
+
 <div class="field">
-<div class="rangehead"><label for="margin">Page margin</label><output id="marginOut">8 mm</output></div>
-<input id="margin" type="range" min="3" max="20" value="8">
+<div class="rangehead">
+<label for="margin">Page margin</label>
+<output id="marginOut">0 mm</output>
 </div>
+<input id="margin" type="range" min="0" max="20" step=".1" value="0">
+</div>
+
 <div class="field">
-<div class="rangehead"><label for="spacing">Spacing between slides</label><output id="spacingOut">4 mm</output></div>
+<div class="rangehead">
+<label for="spacing">Spacing between slides</label>
+<output id="spacingOut">4 mm</output>
+</div>
 <input id="spacing" type="range" min="0" max="15" value="4">
 </div>
+
 <div class="field">
-<div class="rangehead"><label for="border">Slide border thickness</label><output id="borderOut">0.6 mm</output></div>
-<input id="border" type="range" min="0" max="2" step=".1" value=".6">
+<div class="rangehead">
+<label for="border">Slide border thickness</label>
+<output id="borderOut">1.8 mm</output>
 </div>
+<input id="border" type="range" min="0" max="5" step=".1" value="1.8">
+</div>
+
 <div class="field">
 <label for="quality">Rendering quality</label>
 <select id="quality">
-<option value="1">Standard (faster, smaller file)</option>
-<option value="1.5" selected>High (recommended)</option>
-<option value="2">Very high (slower, larger file)</option>
+ <option value="3.6" selected>Print Quality (Recommended)</option>
+ <option value="3.1">High</option>
+ <option value="2">Standard – Faster</option>
 </select>
+<div class="hint">Print Quality uses more memory and takes longer. Mobile devices automatically use a lower rendering resolution.</div>
+</div>
+
+<div class="actions">
+<button id="previewBtn" class="secondary" disabled>Refresh page preview</button>
+<button id="sheetPreviewBtn" class="secondary" disabled>Refresh first-sheet preview</button>
+<button id="convertBtn" disabled>Convert and download PDF</button>
+<button id="cancelBtn" class="danger" disabled>Cancel conversion</button>
+</div>
+<div class="status" id="status">Choose a PDF to begin.</div>
+<progress id="progress" value="0" max="100" hidden></progress>
+</section>
+
+<section class="card">
+<h2>3. Custom page settings</h2>
+<p class="hint">Apply a different processing mode to individual pages.</p>
+<div class="page-editor">
+ <div>
+  <label for="customPage">Original page number</label>
+  <input type="number" id="customPage" min="1" value="1">
+ </div>
+ <div>
+  <label for="customMode">Processing mode</label>
+  <select id="customMode">
+   <option value="inherit">Use main setting</option>
+   <option value="clear">Clear Dark Ink</option>
+   <option value="soft">Softer Grayscale</option>
+   <option value="bw">Black & White</option>
+   <option value="original">Original Colours</option>
+  </select>
+ </div>
+ <button id="applyCustom" class="secondary" disabled>Apply to page</button>
+</div>
+<div class="override-list" id="overrideList">No custom page settings.</div>
+</section>
+</div>
+
+<div>
+<section class="card">
+<div class="preview-head">
+<h2>4. Original page preview</h2>
+<span class="badge" id="pageInfo">Not loaded</span>
+</div>
+
+<div class="previewgrid">
+ <div class="preview-panel">
+  <div class="preview-label">Original PDF page</div>
+  <div class="preview-wrap">
+   <div class="placeholder" id="originalPlaceholder">Upload a PDF.</div>
+   <canvas id="originalCanvas" class="preview"></canvas>
+  </div>
+ </div>
+ <div class="preview-panel">
+  <div class="preview-label">Processed page</div>
+  <div class="preview-wrap">
+   <div class="placeholder" id="processedPlaceholder">Processed preview appears here.</div>
+   <canvas id="processedCanvas" class="preview"></canvas>
+  </div>
+ </div>
+</div>
+
+<div class="nav">
+<button id="prevPage" disabled>← Previous</button>
+<span id="pageLabel">Page 0 / 0</span>
+<button id="nextPage" disabled>Next →</button>
+</div>
+<div class="page-number">
+<label for="jumpPage" style="margin:0">Go to page:</label>
+<input id="jumpPage" type="number" min="1" value="1" disabled>
+<button id="goPage" class="secondary" disabled>Go</button>
+</div>
+<div class="notice">Browse all original PDF pages and inspect their processed appearance before conversion.</div>
+</section>
+
+<section class="card">
+<div class="preview-head">
+<h2>5. First output-sheet preview</h2>
+<span class="badge">A4</span>
+</div>
+<div class="preview-wrap">
+ <div class="placeholder" id="sheetPlaceholder">Press Refresh first-sheet preview.</div>
+ <canvas id="sheetCanvas" class="preview"></canvas>
+</div>
+</section>
+
+<section class="card result" id="result">
+<h2>6. Completed PDF preview</h2>
+<div class="output-wrap"><canvas id="outputCanvas"></canvas></div>
+<div class="nav">
+<button id="outPrev">← Previous</button>
+<span id="outLabel">Sheet 1</span>
+<button id="outNext">Next →</button>
 </div>
 <div class="actions">
-<button id="convertBtn" disabled>Convert and download PDF</button>
-<button id="previewBtn" class="secondary" disabled>Refresh first-page preview</button>
+<button id="downloadBtn">Download PDF again</button>
 </div>
-<div class="status" id="status" role="status" aria-live="polite">Choose a PDF to begin.</div>
-<progress id="progress" value="0" max="100" hidden></progress>
-<details>
-<summary>What the conversion modes do</summary>
-<p><b>Clear dark ink:</b> reverses brightness and strengthens mid-tone writing to make it darker.</p>
-<p><b>Softer grayscale:</b> reverses brightness with gentler contrast.</p>
-<p><b>High-contrast black and white:</b> converts the reversed image to black or white. Fine pale details can be lost.</p>
-<p><b>Keep original colours:</b> changes only the page layout, not slide colours.</p>
-</details>
-</section>
-<section class="card preview-card">
-<div class="preview-head"><h2>2. First-page preview</h2><span class="small" id="pageInfo">No PDF loaded</span></div>
-<div id="previewWrap">
-<div class="placeholder" id="placeholder">Upload a PDF, then select <b>Refresh first-page preview</b> to see how the first output page will look.</div>
-<canvas id="previewCanvas"></canvas>
-</div>
-<div class="notice"><b>Layout:</b> standard A4 portrait, with slides fitted inside equal-height slots. Original slide proportions are preserved; slides are never stretched.</div>
+<div class="status" id="resultInfo"></div>
 </section>
 </div>
-<p class="small" style="margin:18px 2px 0">Requires an internet connection the first time so the PDF.js and jsPDF libraries can load. After loading, all document processing happens locally in this browser tab.</p>
+</div>
+<p class="small">Requires an internet connection for PDF.js and jsPDF. Processing happens locally in your browser.</p>
 </main>
+<footer>PW Converter by Bisman</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
 <script>
 (() => {
 "use strict";
-const $ = id => document.getElementById(id);
-const fileInput=$("pdfFile"), convertBtn=$("convertBtn"), previewBtn=$("previewBtn");
-let pdfDoc=null, fileBase="PW-notes-print-cleaner", busy=false;
-const A4W=595.28, A4H=841.89, MM=72/25.4;
+const $=id=>document.getElementById(id);
+const MM=72/25.4,A4W=595.28,A4H=841.89;
 
-if (window.pdfjsLib) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-}
+let pdfDoc=null,outputDoc=null,outputBlob=null;
+let fileBase="PW-notes",busy=false,cancelRequested=false;
+let activeRenderTask=null,customModes={},currentPage=1,outputPage=1;
 
-function setStatus(message, percent=null) {
-  $("status").textContent=message;
-  const p=$("progress");
-  if(percent===null){p.hidden=true;} else {p.hidden=false;p.value=percent;}
-}
-function updateLabels(){
-  $("marginOut").textContent=$("margin").value+" mm";
-  $("spacingOut").textContent=$("spacing").value+" mm";
-  $("borderOut").textContent=Number($("border").value).toFixed(1)+" mm";
-}
-["margin","spacing","border"].forEach(id=>$(id).addEventListener("input",updateLabels));
-updateLabels();
+pdfjsLib.GlobalWorkerOptions.workerSrc=
+ "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const isMobile=()=>
+ /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||
+ Math.min(screen.width||9999,screen.height||9999)<700;
 
 function settings(){
  return {
@@ -153,145 +306,439 @@ function settings(){
   mode:$("mode").value
  };
 }
-function transformCanvas(canvas, mode){
- if(mode==="original") return canvas;
- const ctx=canvas.getContext("2d",{willReadFrequently:true});
+
+function updateLabels(){
+ $("marginOut").textContent=Number($("margin").value).toFixed(1)+" mm";
+ $("spacingOut").textContent=$("spacing").value+" mm";
+ $("borderOut").textContent=Number($("border").value).toFixed(1)+" mm";
+}
+["margin","spacing","border"].forEach(id=>
+ $(id).addEventListener("input",updateLabels));
+updateLabels();
+
+function setStatus(message,percent=null){
+ $("status").textContent=message;
+ if(percent===null)$("progress").hidden=true;
+ else{$("progress").hidden=false;$("progress").value=percent}
+}
+function setBusy(v){
+ busy=v;
+ $("pdfFile").disabled=v;
+ $("convertBtn").disabled=v||!pdfDoc;
+ $("previewBtn").disabled=v||!pdfDoc;
+ $("sheetPreviewBtn").disabled=v||!pdfDoc;
+ $("applyCustom").disabled=v||!pdfDoc;
+ $("cancelBtn").disabled=!v;
+}
+const yieldBrowser=ms=>new Promise(r=>setTimeout(r,ms));
+function checkCancel(){if(cancelRequested)throw new Error("CANCELLED")}
+
+function renderScale(s){
+ return isMobile()?Math.min(s.quality,2.5):s.quality;
+}
+
+function buildLUT(mode){
+ if(mode==="original")return null;
+ const lut=new Uint8Array(256);
+ for(let lum=0;lum<256;lum++){
+  let v;
+  if(mode==="bw")v=lum>55?0:255;
+  else if(mode==="soft"){
+   v=255-lum;
+   v=255-(255-v)*.88;
+  }else{
+   v=255-lum;
+   v=Math.max(0,Math.min(255,(v-28)*1.22));
+  }
+  lut[lum]=v;
+ }
+ return lut;
+}
+
+function transformCanvas(canvas,ctx,mode){
+ if(mode==="original")return;
+ const lut=buildLUT(mode);
  const img=ctx.getImageData(0,0,canvas.width,canvas.height);
  const d=img.data;
  for(let i=0;i<d.length;i+=4){
-  const r=d[i],g=d[i+1],b=d[i+2];
-  // Luminance gives a consistent dark-ink conversion across coloured handwriting.
-  const lum=0.2126*r+0.7152*g+0.0722*b;
-  let v;
-  if(mode==="bw"){
-    v=lum>55?0:255;
-  } else if(mode==="soft"){
-    v=Math.max(0,Math.min(255,255-lum));
-    v=255-(255-v)*0.88; // gentler ink contrast
-  } else {
-    v=255-lum;
-    // Darken coloured handwriting a little more, including lighter/fainter strokes.
-    // The clamp keeps dark slide backgrounds close to clean white.
-    v=Math.max(0,Math.min(255,(v-28)*1.22));
-  }
+  const lum=(54*d[i]+183*d[i+1]+19*d[i+2])>>8;
+  const v=lut[lum];
   d[i]=d[i+1]=d[i+2]=v;
  }
  ctx.putImageData(img,0,0);
- return canvas;
 }
-async function renderSlide(page, quality, mode){
- const vp=page.getViewport({scale:quality});
- const canvas=document.createElement("canvas");
- canvas.width=Math.max(1,Math.ceil(vp.width)); canvas.height=Math.max(1,Math.ceil(vp.height));
- const ctx=canvas.getContext("2d",{alpha:false});
- ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
- await page.render({canvasContext:ctx,viewport:vp,background:"rgb(255,255,255)"}).promise;
- return transformCanvas(canvas,mode);
-}
-function makePageCanvas(slides, pageNumber, totalPages, s){
- const scale=2; // A4 preview/output raster base; slide rendering quality is independently adjustable.
- const c=document.createElement("canvas");
- c.width=Math.round(A4W*scale); c.height=Math.round(A4H*scale);
- const ctx=c.getContext("2d");
- ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
- const m=s.margin*scale, gap=s.spacing*scale, border=s.border*scale;
- const contentW=c.width-2*m;
- const contentH=c.height-2*m-gap*(s.perPage-1);
- const slotH=contentH/s.perPage;
- slides.forEach((slide,i)=>{
-   const ratio=Math.min(contentW/slide.width,slotH/slide.height);
-   const w=slide.width*ratio,h=slide.height*ratio;
-   const x=(c.width-w)/2;
-   const y=m+i*(slotH+gap)+(slotH-h)/2;
-   if(border>0){
-     ctx.strokeStyle="#30343b";ctx.lineWidth=border;
-     ctx.strokeRect(x-border/2,y-border/2,w+border,h+border);
-   }
-   ctx.drawImage(slide,x,y,w,h);
+
+function createWork(s){
+ const scale=renderScale(s);
+ const pageCanvas=document.createElement("canvas");
+ pageCanvas.width=Math.round(A4W*scale);
+ pageCanvas.height=Math.round(A4H*scale);
+ const pageCtx=pageCanvas.getContext("2d",{alpha:false});
+ const slideCanvas=document.createElement("canvas");
+ const slideCtx=slideCanvas.getContext("2d",{
+  alpha:false,willReadFrequently:s.mode!=="original"
  });
- return c;
+ return{pageCanvas,pageCtx,slideCanvas,slideCtx,scale};
 }
-async function buildFirstPage(){
- if(!pdfDoc) throw new Error("Please choose a PDF first.");
- const s=settings(), count=Math.min(s.perPage,pdfDoc.numPages), slides=[];
- for(let i=1;i<=count;i++){
-   setStatus(`Preparing preview: rendering slide ${i} of ${count}…`,Math.round(i/count*100));
+
+function clearSheet(work){
+ work.pageCtx.fillStyle="#fff";
+ work.pageCtx.fillRect(0,0,work.pageCanvas.width,work.pageCanvas.height);
+}
+
+function geometry(work,index,s){
+ const scale=work.scale,margin=s.margin*scale,spacing=s.spacing*scale;
+ const contentW=work.pageCanvas.width-2*margin;
+ const contentH=work.pageCanvas.height-2*margin-spacing*(s.perPage-1);
+ const slotH=contentH/s.perPage;
+ return{x:margin,y:margin+index*(slotH+spacing),contentW,slotH};
+}
+
+async function renderAndPlace(page,work,index,s,pageNumber){
+ checkCancel();
+ const g=geometry(work,index,s);
+ const base=page.getViewport({scale:1});
+ const fit=Math.min(g.contentW/base.width,g.slotH/base.height);
+ const mode=customModes[pageNumber]||s.mode;
+ const viewport=page.getViewport({scale:fit});
+ const w=Math.max(1,Math.ceil(viewport.width));
+ const h=Math.max(1,Math.ceil(viewport.height));
+
+ work.slideCanvas.width=w;
+ work.slideCanvas.height=h;
+ const ctx=work.slideCtx;
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);
+
+ activeRenderTask=page.render({
+  canvasContext:ctx,viewport,background:"rgb(255,255,255)"
+ });
+ try{await activeRenderTask.promise}
+ finally{activeRenderTask=null}
+
+ checkCancel();
+ transformCanvas(work.slideCanvas,ctx,mode);
+ const x=g.x+(g.contentW-w)/2,y=g.y+(g.slotH-h)/2;
+
+ work.pageCtx.drawImage(work.slideCanvas,x,y,w,h);
+
+ // Draw the requested border around each slide.
+ if(s.border>0){
+  work.pageCtx.strokeStyle="#444";
+  work.pageCtx.lineWidth=s.border*work.scale;
+  work.pageCtx.strokeRect(x,y,w,h);
+ }
+ try{page.cleanup()}catch(_){}
+}
+
+function releaseWork(work){
+ if(!work)return;
+ work.slideCanvas.width=0;work.slideCanvas.height=0;
+ work.pageCanvas.width=0;work.pageCanvas.height=0;
+}
+
+function showCanvas(source,target){
+ target.width=source.width;target.height=source.height;
+ target.getContext("2d").drawImage(source,0,0);
+ target.style.display="block";
+}
+
+async function renderOriginalPage(pageNo){
+ const page=await pdfDoc.getPage(pageNo);
+ const viewport=page.getViewport({scale:1.7});
+ const canvas=$("originalCanvas");
+ canvas.width=Math.ceil(viewport.width);
+ canvas.height=Math.ceil(viewport.height);
+ const ctx=canvas.getContext("2d",{alpha:false});
+ ctx.fillStyle="white";ctx.fillRect(0,0,canvas.width,canvas.height);
+ await page.render({canvasContext:ctx,viewport}).promise;
+ try{page.cleanup()}catch(_){}
+}
+
+async function renderProcessedPage(pageNo){
+ const page=await pdfDoc.getPage(pageNo);
+ const mode=customModes[pageNo]||settings().mode;
+ const viewport=page.getViewport({scale:1.7});
+ const canvas=$("processedCanvas");
+ canvas.width=Math.ceil(viewport.width);
+ canvas.height=Math.ceil(viewport.height);
+ const ctx=canvas.getContext("2d",{
+  alpha:false,willReadFrequently:mode!=="original"
+ });
+ ctx.fillStyle="white";ctx.fillRect(0,0,canvas.width,canvas.height);
+ await page.render({canvasContext:ctx,viewport}).promise;
+ transformCanvas(canvas,ctx,mode);
+ try{page.cleanup()}catch(_){}
+}
+
+async function showOriginalPage(pageNo){
+ if(!pdfDoc||busy)return;
+ currentPage=Math.max(1,Math.min(pdfDoc.numPages,pageNo));
+ $("originalPlaceholder").style.display="none";
+ $("processedPlaceholder").style.display="none";
+ try{
+  setStatus(`Loading page ${currentPage}...`);
+  await renderOriginalPage(currentPage);
+  await renderProcessedPage(currentPage);
+  $("pageLabel").textContent=`Page ${currentPage} / ${pdfDoc.numPages}`;
+  $("pageInfo").textContent=`Page ${currentPage}`;
+  $("jumpPage").value=currentPage;
+  $("prevPage").disabled=currentPage<=1;
+  $("nextPage").disabled=currentPage>=pdfDoc.numPages;
+  setStatus(`Showing page ${currentPage}.`);
+ }catch(e){
+  console.error(e);setStatus("Page preview error: "+e.message);
+ }
+}
+
+$("prevPage").onclick=()=>showOriginalPage(currentPage-1);
+$("nextPage").onclick=()=>showOriginalPage(currentPage+1);
+$("goPage").onclick=()=>{
+ const p=Number($("jumpPage").value);
+ if(Number.isInteger(p)&&pdfDoc&&p>=1&&p<=pdfDoc.numPages)showOriginalPage(p);
+ else alert(`Enter a page between 1 and ${pdfDoc?.numPages||1}.`);
+};
+$("jumpPage").addEventListener("keydown",e=>{
+ if(e.key==="Enter")$("goPage").click();
+});
+
+async function buildSheetPreview(){
+ if(!pdfDoc)return;
+ const s=settings(),count=Math.min(s.perPage,pdfDoc.numPages);
+ const work=createWork(s);
+ try{
+  clearSheet(work);
+  for(let i=1;i<=count;i++){
+   checkCancel();
+   setStatus(`Building first-sheet preview: ${i}/${count}`);
    const page=await pdfDoc.getPage(i);
-   slides.push(await renderSlide(page,s.quality,s.mode));
- }
- const pageCanvas=makePageCanvas(slides,1,Math.ceil(pdfDoc.numPages/s.perPage),s);
- const preview=$("previewCanvas");
- preview.width=pageCanvas.width;preview.height=pageCanvas.height;
- preview.getContext("2d").drawImage(pageCanvas,0,0);
- preview.style.display="block";$("placeholder").style.display="none";
- $("pageInfo").textContent=`A4 portrait · ${count} slide${count===1?"":"s"} shown`;
- setStatus("Preview ready. Adjust settings and refresh if needed.");
-}
-fileInput.addEventListener("change",async()=>{
- const file=fileInput.files && fileInput.files[0];
- pdfDoc=null;convertBtn.disabled=true;previewBtn.disabled=true;
- $("previewCanvas").style.display="none";$("placeholder").style.display="block";
- $("placeholder").textContent="Loading PDF…";$("pageInfo").textContent="Loading…";
- if(!file)return;
- if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){
-   setStatus("That file does not appear to be a PDF. Please choose a .pdf file.");$("placeholder").textContent="Please select a PDF.";return;
- }
- try{
-  if(!window.pdfjsLib||!window.jspdf)throw new Error("The PDF libraries could not load. Check your internet connection, then refresh this page.");
-  setStatus("Opening PDF locally…");
-  const bytes=await file.arrayBuffer();
-  pdfDoc=await pdfjsLib.getDocument({data:new Uint8Array(bytes)}).promise;
-  fileBase=file.name.replace(/\.pdf$/i,"").replace(/[^\w-]+/g,"-").slice(0,70)||"PW-notes";
-  $("pageInfo").textContent=`${pdfDoc.numPages} original slides`;
-  $("placeholder").textContent=`PDF loaded: ${pdfDoc.numPages} pages. Refresh the preview to inspect the result.`;
-  convertBtn.disabled=false;previewBtn.disabled=false;
-  setStatus(`Loaded ${pdfDoc.numPages} pages. Choose settings and preview the first output page.`);
- }catch(err){
-  pdfDoc=null;$("placeholder").textContent="Could not open this PDF.";
-  setStatus("Error: "+(err.message||String(err)));
- }
-});
-previewBtn.addEventListener("click",async()=>{
- if(busy||!pdfDoc)return;
- busy=true;previewBtn.disabled=true;convertBtn.disabled=true;
- try{await buildFirstPage();}catch(err){setStatus("Preview error: "+(err.message||String(err)));}
- finally{busy=false;previewBtn.disabled=!pdfDoc;convertBtn.disabled=!pdfDoc;}
-});
-convertBtn.addEventListener("click",async()=>{
- if(busy||!pdfDoc)return;
- busy=true;previewBtn.disabled=true;convertBtn.disabled=true;
- try{
-  if(!window.jspdf||!window.pdfjsLib)throw new Error("Required libraries are unavailable. Refresh the page while connected to the internet.");
-  const s=settings(), totalPages=Math.ceil(pdfDoc.numPages/s.perPage);
-  const {jsPDF}=window.jspdf;
-  const out=new jsPDF({orientation:"portrait",unit:"pt",format:"a4",compress:true});
-  for(let outIndex=0;outIndex<totalPages;outIndex++){
-    const start=outIndex*s.perPage+1;
-    const end=Math.min(pdfDoc.numPages,start+s.perPage-1);
-    const slides=[];
-    for(let n=start;n<=end;n++){
-      const pct=Math.round(((outIndex+(n-start+1)/s.perPage)/totalPages)*100);
-      setStatus(`Converting slide ${n} of ${pdfDoc.numPages} · output page ${outIndex+1} of ${totalPages}…`,pct);
-      const page=await pdfDoc.getPage(n);
-      slides.push(await renderSlide(page,s.quality,s.mode));
-    }
-    const pageCanvas=makePageCanvas(slides,outIndex+1,totalPages,s);
-    if(outIndex>0)out.addPage("a4","portrait");
-    const jpeg=pageCanvas.toDataURL("image/jpeg",0.94);
-    out.addImage(jpeg,"JPEG",0,0,A4W,A4H,undefined,"FAST");
-    // Let the browser update progress and release slide canvases between output pages.
-    slides.length=0;
-    await new Promise(resolve=>setTimeout(resolve,0));
+   await renderAndPlace(page,work,i-1,s,i);
+   await yieldBrowser(0);
   }
-  out.save(`${fileBase}-print-cleaner.pdf`);
-  setStatus(`Finished: ${totalPages} A4 page${totalPages===1?"":"s"} downloaded.`,100);
- }catch(err){
-  console.error(err);
-  setStatus("Conversion failed: "+(err.message||String(err))+". Try Standard quality or fewer slides per page.");
+  showCanvas(work.pageCanvas,$("sheetCanvas"));
+  $("sheetPlaceholder").style.display="none";
+  setStatus("First-sheet preview ready.");
  }finally{
-  busy=false;previewBtn.disabled=!pdfDoc;convertBtn.disabled=!pdfDoc;
+  releaseWork(work);
+  try{await pdfDoc.cleanup()}catch(_){}
  }
+}
+
+async function loadPdf(file){
+ if(!file||busy)return;
+ if(!file.name.toLowerCase().endsWith(".pdf")){
+  alert("Please select a PDF file.");return;
+ }
+ if(pdfDoc){try{await pdfDoc.destroy()}catch(_){}pdfDoc=null}
+ if(outputDoc){try{await outputDoc.destroy()}catch(_){}outputDoc=null}
+ $("result").style.display="none";
+ $("originalPlaceholder").style.display="block";
+ $("processedPlaceholder").style.display="block";
+ $("sheetPlaceholder").style.display="block";
+ $("originalPlaceholder").textContent="Loading PDF...";
+ $("processedPlaceholder").textContent="Loading PDF...";
+
+ try{
+  setStatus("Opening PDF...");
+  const bytes=await file.arrayBuffer();
+  const task=pdfjsLib.getDocument({
+   data:new Uint8Array(bytes),isEvalSupported:false,useSystemFonts:true
+  });
+  pdfDoc=await task.promise;
+  fileBase=file.name.replace(/\.pdf$/i,"")
+   .replace(/[^\w-]+/g,"-").slice(0,70);
+  $("fileInfo").textContent=
+   `${file.name} · ${pdfDoc.numPages} pages · ${(file.size/1048576).toFixed(2)} MB`;
+
+  $("customPage").max=pdfDoc.numPages;
+  $("jumpPage").max=pdfDoc.numPages;
+  $("jumpPage").disabled=false;$("goPage").disabled=false;
+  $("prevPage").disabled=false;$("nextPage").disabled=false;
+  $("previewBtn").disabled=false;$("sheetPreviewBtn").disabled=false;
+  $("convertBtn").disabled=false;$("applyCustom").disabled=false;
+
+  customModes={};updateOverrides();currentPage=1;
+  await showOriginalPage(1);
+ }catch(e){
+  console.error(e);
+  setStatus("Could not open PDF. It may be damaged or password-protected.");
+ }
+}
+
+$("pdfFile").addEventListener("change",e=>loadPdf(e.target.files[0]));
+const dropzone=$("dropzone");
+["dragenter","dragover"].forEach(event=>dropzone.addEventListener(event,e=>{
+ e.preventDefault();dropzone.classList.add("dragover");
+}));
+["dragleave","drop"].forEach(event=>dropzone.addEventListener(event,e=>{
+ e.preventDefault();dropzone.classList.remove("dragover");
+}));
+dropzone.addEventListener("drop",e=>{
+ if(!busy&&e.dataTransfer.files[0])loadPdf(e.dataTransfer.files[0]);
 });
+
+function updateOverrides(){
+ const list=$("overrideList");list.innerHTML="";
+ const entries=Object.entries(customModes).sort((a,b)=>Number(a[0])-Number(b[0]));
+ if(!entries.length){list.textContent="No custom page settings.";return}
+ entries.forEach(([page,mode])=>{
+  const row=document.createElement("div");row.className="override-item";
+  const text=document.createElement("span");text.textContent=`Page ${page}: ${mode}`;
+  const remove=document.createElement("button");
+  remove.className="secondary";remove.textContent="Remove";
+  remove.onclick=()=>{
+   delete customModes[page];updateOverrides();
+   if(Number(page)===currentPage)showOriginalPage(currentPage);
+  };
+  row.append(text,remove);list.append(row);
+ });
+}
+
+$("applyCustom").onclick=()=>{
+ const page=Number($("customPage").value),mode=$("customMode").value;
+ if(!pdfDoc||!Number.isInteger(page)||page<1||page>pdfDoc.numPages){
+  alert(`Enter a page number between 1 and ${pdfDoc?.numPages||1}.`);return;
+ }
+ if(mode==="inherit")delete customModes[page];
+ else customModes[page]=mode;
+ updateOverrides();
+ if(page===currentPage)showOriginalPage(currentPage);
+ setStatus(`Custom mode updated for original page ${page}.`);
+};
+
+$("previewBtn").onclick=async()=>{
+ if(!pdfDoc||busy)return;
+ setBusy(true);
+ try{await showOriginalPage(currentPage)}
+ finally{setBusy(false)}
+};
+
+$("sheetPreviewBtn").onclick=async()=>{
+ if(!pdfDoc||busy)return;
+ cancelRequested=false;setBusy(true);
+ try{await buildSheetPreview()}
+ catch(e){setStatus(e.message==="CANCELLED"?"Preview cancelled.":e.message)}
+ finally{setBusy(false)}
+};
+
+$("cancelBtn").onclick=()=>{
+ cancelRequested=true;
+ if(activeRenderTask){try{activeRenderTask.cancel()}catch(_){}}
+ setStatus("Cancellation requested...");
+};
+
+function canvasToJpeg(canvas,quality){
+ return new Promise((resolve,reject)=>{
+  canvas.toBlob(async blob=>{
+   if(!blob){reject(new Error("Could not encode page."));return}
+   try{resolve(new Uint8Array(await blob.arrayBuffer()))}
+   catch(e){reject(e)}
+  },"image/jpeg",quality);
+ });
+}
+
+async function convert(){
+ if(!pdfDoc||busy)return;
+ cancelRequested=false;setBusy(true);
+ $("result").style.display="none";
+ let work=null,doc=null;
+
+ try{
+  const s=settings(),total=pdfDoc.numPages;
+  const outputCount=Math.ceil(total/s.perPage);
+  work=createWork(s);
+  const {jsPDF}=window.jspdf;
+  doc=new jsPDF({
+   orientation:"portrait",unit:"pt",format:"a4",compress:true
+  });
+
+  for(let outIndex=0;outIndex<outputCount;outIndex++){
+   checkCancel();clearSheet(work);
+   const start=outIndex*s.perPage+1;
+   const end=Math.min(total,start+s.perPage-1);
+
+   for(let pageNo=start;pageNo<=end;pageNo++){
+    checkCancel();
+    setStatus(`Processing page ${pageNo} of ${total}...`,
+     Math.round(pageNo/total*98));
+    const page=await pdfDoc.getPage(pageNo);
+    await renderAndPlace(page,work,pageNo-start,s,pageNo);
+    await yieldBrowser(0);
+   }
+
+   checkCancel();
+   const image=await canvasToJpeg(work.pageCanvas,.98);
+   if(outIndex>0)doc.addPage("a4","portrait");
+   doc.addImage(image,"JPEG",0,0,A4W,A4H,undefined,"FAST");
+
+   if((outIndex+1)%5===0){
+    try{await pdfDoc.cleanup()}catch(_){}
+    await yieldBrowser(isMobile()?50:0);
+   }
+   setStatus(`Created sheet ${outIndex+1} of ${outputCount}...`,
+    Math.min(98,Math.round(end/total*98)));
+  }
+
+  releaseWork(work);work=null;
+  setStatus("Preparing finished PDF...",99);
+  await yieldBrowser(20);
+  outputBlob=doc.output("blob");doc=null;
+
+  $("result").style.display="block";
+  $("resultInfo").textContent=
+   `${total} original pages converted into ${outputCount} A4 sheets.`;
+  await loadOutputPreview();
+  $("result").scrollIntoView({behavior:"smooth"});
+  setStatus("Conversion completed successfully.",100);
+ }catch(e){
+  console.error(e);
+  setStatus(e.message==="CANCELLED"?"Conversion cancelled.":
+   "Conversion failed: "+e.message+
+   " Try High quality if Print Quality uses too much memory.");
+ }finally{
+  releaseWork(work);
+  try{if(pdfDoc)await pdfDoc.cleanup()}catch(_){}
+  setBusy(false);
+ }
+}
+$("convertBtn").onclick=convert;
+
+async function loadOutputPreview(){
+ if(!outputBlob)return;
+ if(outputDoc){try{await outputDoc.destroy()}catch(_){}outputDoc=null}
+ const bytes=await outputBlob.arrayBuffer();
+ outputDoc=await pdfjsLib.getDocument({
+  data:new Uint8Array(bytes),isEvalSupported:false
+ }).promise;
+ outputPage=1;await showOutputPage();
+}
+
+async function showOutputPage(){
+ if(!outputDoc)return;
+ const page=await outputDoc.getPage(outputPage);
+ const viewport=page.getViewport({scale:isMobile()?1.1:1.5});
+ const canvas=$("outputCanvas");
+ canvas.width=Math.ceil(viewport.width);
+ canvas.height=Math.ceil(viewport.height);
+ const ctx=canvas.getContext("2d",{alpha:false});
+ ctx.fillStyle="white";ctx.fillRect(0,0,canvas.width,canvas.height);
+ await page.render({canvasContext:ctx,viewport}).promise;
+ $("outLabel").textContent=`Sheet ${outputPage} of ${outputDoc.numPages}`;
+}
+$("outPrev").onclick=async()=>{
+ if(outputDoc&&outputPage>1){outputPage--;await showOutputPage()}
+};
+$("outNext").onclick=async()=>{
+ if(outputDoc&&outputPage<outputDoc.numPages){outputPage++;await showOutputPage()}
+};
+$("downloadBtn").onclick=()=>{
+ if(!outputBlob)return;
+ const url=URL.createObjectURL(outputBlob);
+ const a=document.createElement("a");
+ a.href=url;a.download=fileBase+"-PW-Converter.pdf";
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+};
+
 })();
 </script>
 </body>
