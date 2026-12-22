@@ -282,6 +282,21 @@ footer {
             Please wait...
         </div>
 
+        <div class="eta-grid" aria-live="polite">
+            <div class="eta-item">
+                <span class="eta-label">Time Taken</span>
+                <span class="eta-value" id="timeTaken">00:00</span>
+            </div>
+            <div class="eta-item">
+                <span class="eta-label">Estimated Time Remaining</span>
+                <span class="eta-value" id="timeRemaining">Preparing...</span>
+            </div>
+            <div class="eta-item">
+                <span class="eta-label">Total Estimated Time</span>
+                <span class="eta-value" id="totalEstimated">Preparing...</span>
+            </div>
+        </div>
+
     </div>
 
     <div class="error" id="error"></div>
@@ -402,6 +417,9 @@ const progressSection = document.getElementById("progressSection");
 const progressBar = document.getElementById("progressBar");
 const progressText = document.getElementById("progressText");
 const progressTitle = document.getElementById("progressTitle");
+const timeTakenEl = document.getElementById("timeTaken");
+const timeRemainingEl = document.getElementById("timeRemaining");
+const totalEstimatedEl = document.getElementById("totalEstimated");
 
 const errorBox = document.getElementById("error");
 
@@ -474,6 +492,44 @@ function updateProgress(percent, message) {
     progressBar.style.width = percent + "%";
     progressText.textContent = message;
 
+}
+
+function formatDuration(milliseconds) {
+    const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const two = value => String(value).padStart(2, "0");
+
+    if (hours > 0) return two(hours) + ":" + two(minutes) + ":" + two(seconds);
+    return two(minutes) + ":" + two(seconds);
+}
+
+function updateTimeEstimate(startTime, completedPages, totalPages, isComplete = false) {
+    const elapsed = Math.max(0, performance.now() - startTime);
+    timeTakenEl.textContent = formatDuration(elapsed);
+
+    if (isComplete) {
+        timeRemainingEl.textContent = "00:00";
+        totalEstimatedEl.textContent = formatDuration(elapsed);
+        return;
+    }
+
+    if (completedPages <= 0 || totalPages <= 0) {
+        // Keep a steady preparation message until real page-processing
+        // measurements are available. Do not flash "Calculating..." each second.
+        timeRemainingEl.textContent = "Preparing...";
+        totalEstimatedEl.textContent = "Preparing...";
+        return;
+    }
+
+    // Use the measured average page-processing time so the estimate adapts
+    // to the actual speed of this device and the PDFs being converted.
+    const averagePerPage = elapsed / completedPages;
+    const remaining = Math.max(0, (totalPages - completedPages) * averagePerPage);
+
+    timeRemainingEl.textContent = "~" + formatDuration(remaining);
+    totalEstimatedEl.textContent = "~" + formatDuration(elapsed + remaining);
 }
 
 function yieldBrowser() {
@@ -805,38 +861,94 @@ convertBtn.addEventListener("click", async () => {
 
     const completedFiles = [];
     let firstResult = null;
+    const startTime = performance.now();
+    let totalPagesAcrossFiles = 0;
+    let completedPagesAcrossFiles = 0;
+    let estimateTimer = null;
+
+    timeTakenEl.textContent = "00:00";
+    timeRemainingEl.textContent = "Preparing...";
+    totalEstimatedEl.textContent = "Preparing...";
 
     try {
+
+        // Update only the clock every second. ETA values are recalculated
+        // when actual page-progress events arrive, preventing visible flicker
+        // and repeated "Calculating..." messages while PDFs are being scanned.
+        estimateTimer = setInterval(() => {
+            timeTakenEl.textContent = formatDuration(performance.now() - startTime);
+        }, 1000);
 
         const multiple = selectedFiles.length > 1;
         const zip = multiple ? new JSZip() : null;
 
+        // Read the page count of each PDF first. This lets the ETA account for
+        // all files, rather than assuming every PDF has the same number of pages.
+        const pageCounts = [];
+        progressTitle.textContent = "Checking PDF files...";
+
+        for (let i = 0; i < selectedFiles.length; i++) {
+            const file = selectedFiles[i];
+            updateProgress(
+                Math.round((i / selectedFiles.length) * 3),
+                "Checking page count • " + file.name + " (" + (i + 1) + " of " + selectedFiles.length + ")"
+            );
+            await yieldBrowser();
+
+            let countDoc = null;
+            try {
+                const data = new Uint8Array(await file.arrayBuffer());
+                countDoc = await pdfjsLib.getDocument({
+                    data,
+                    isEvalSupported: false
+                }).promise;
+                pageCounts.push(countDoc.numPages);
+                totalPagesAcrossFiles += countDoc.numPages;
+            } finally {
+                if (countDoc) {
+                    try { await countDoc.destroy(); } catch (e) {}
+                }
+            }
+        }
+
+        if (totalPagesAcrossFiles === 0) {
+            throw new Error("No readable pages were found in the selected PDFs.");
+        }
+
+        // Convert each PDF one at a time to keep memory use controlled.
         for (let fileIndex = 0; fileIndex < selectedFiles.length; fileIndex++) {
 
             const file = selectedFiles[fileIndex];
+            const expectedPages = pageCounts[fileIndex];
 
             progressTitle.textContent =
                 "Converting file " + (fileIndex + 1) +
                 " of " + selectedFiles.length + "...";
 
             updateProgress(
-                Math.round(fileIndex / selectedFiles.length * 90),
-                "Starting " + file.name
+                3 + Math.round((completedPagesAcrossFiles / totalPagesAcrossFiles) * 87),
+                "Starting " + file.name + " • " + expectedPages + " pages"
             );
 
             await yieldBrowser();
 
             const result = await convertOnePDF(file, (fraction, message) => {
-                const overall = (
-                    (fileIndex + fraction) / selectedFiles.length
-                ) * 90;
+                const pagesDoneInFile = Math.min(
+                    expectedPages,
+                    Math.floor(fraction * expectedPages)
+                );
+                const totalDone = completedPagesAcrossFiles + pagesDoneInFile;
+                const overall = 3 + (totalDone / totalPagesAcrossFiles) * 87;
 
                 updateProgress(
-                    Math.round(overall),
-                    file.name + " • " + message
+                    Math.min(90, Math.round(overall)),
+                    file.name + " • " + message +
+                    " • Overall: " + totalDone + " / " + totalPagesAcrossFiles + " pages"
                 );
+                updateTimeEstimate(startTime, totalDone, totalPagesAcrossFiles);
             });
 
+            completedPagesAcrossFiles += result.totalPages;
             const convertedName =
                 file.name.replace(/\.pdf$/i, "") + "_PW_Converted.pdf";
 
@@ -857,8 +969,6 @@ convertBtn.addEventListener("click", async () => {
                     totalPages: result.totalPages,
                     totalSheets: result.totalSheets
                 };
-                // Preview directly from the completed output bytes; no re-rendering
-                // of the original pages is needed.
                 await showPreviewFromBytes(result.bytes, firstResult);
             }
 
@@ -868,13 +978,14 @@ convertBtn.addEventListener("click", async () => {
                 sheets: result.totalSheets
             });
 
-            // Release references to the large PDF byte array before next file.
+            // Release the large PDF byte array before starting the next file.
             result.bytes = null;
         }
 
         if (multiple) {
             progressTitle.textContent = "Creating ZIP file...";
             updateProgress(93, "Packing " + completedFiles.length + " converted PDFs.");
+            updateTimeEstimate(startTime, totalPagesAcrossFiles, totalPagesAcrossFiles);
             await yieldBrowser();
 
             const zipBlob = await zip.generateAsync({
@@ -885,6 +996,11 @@ convertBtn.addEventListener("click", async () => {
                     93 + Math.round(metadata.percent * 0.07),
                     "Creating ZIP • " + Math.round(metadata.percent) + "%"
                 );
+                // ZIP creation is a separate final step; show the live time taken
+                // and avoid presenting a misleading page-based countdown here.
+                timeTakenEl.textContent = formatDuration(performance.now() - startTime);
+                timeRemainingEl.textContent = "Finishing...";
+                totalEstimatedEl.textContent = "Updating...";
             });
 
             downloadBlob = zipBlob;
@@ -902,6 +1018,7 @@ convertBtn.addEventListener("click", async () => {
                 ? completedFiles.length + " PDFs converted and packed into one ZIP."
                 : "Your converted PDF is ready to download."
         );
+        updateTimeEstimate(startTime, totalPagesAcrossFiles, totalPagesAcrossFiles, true);
 
         previewSection.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -912,7 +1029,11 @@ convertBtn.addEventListener("click", async () => {
         errorBox.textContent = "Conversion failed: " + error.message;
         progressTitle.textContent = "Conversion unsuccessful.";
         updateProgress(0, "Please try again. Large PDFs may require more browser memory.");
+        timeTakenEl.textContent = formatDuration(performance.now() - startTime);
+        timeRemainingEl.textContent = "Unavailable";
+        totalEstimatedEl.textContent = "Unavailable";
     } finally {
+        if (estimateTimer) clearInterval(estimateTimer);
         convertBtn.disabled = false;
     }
 
@@ -974,4 +1095,3 @@ downloadBtn.addEventListener("click", () => {
 
 </body>
 </html>
-
